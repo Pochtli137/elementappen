@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F4F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Heating">
+<title>Heating</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, matter-of-fact, an appliance that explains itself
+   IDEA: the wall thermostat, in plain words
+   PICTURE: the app itself in a phone frame, centred
+   COLOUR and TYPE: warm white ground, ink text, orange for Home heat, blue for Eco; Inter
+   LAYOUT: one column, phone frame on large screens, full screen on mobile */
+:root{color-scheme:light dark;--bg:light-dark(#E9E7E1,#0F0F0E);--app:light-dark(#F5F4F0,#171715);--card:light-dark(#FFFFFF,#22221F);--ink:light-dark(#1A1A18,#F2F1EC);--mut:light-dark(#5F5E5A,#B1AFA8);--line:light-dark(#E2E0DA,#34332F);--soft:light-dark(#EFEEE9,#2B2A27);--warm:light-dark(#FBEADB,#3A2416);--warmink:light-dark(#8A3208,#F4B68A);--home:#E8894A;--eco:light-dark(#1E5AA8,#6FA3E6);--sel:light-dark(#1A1A18,#F2F1EC);--selink:light-dark(#FFFFFF,#171715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--eco);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px}
+.phone{width:390px;max-width:100%;height:844px;background:var(--app);border-radius:44px;border:10px solid #1A1A18;box-shadow:0 30px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.note{font-size:13px;color:var(--mut);text-align:center;max-width:390px}
+@media(max-width:600px){.wrap{padding:0;justify-content:flex-start}.phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}.note{padding:0 16px 16px}}
+#screen{flex:1;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.5px}
+h2{margin:0;font-size:18px}
+.sub{margin:0;font-size:15px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.warn{background:var(--warm);color:var(--warmink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:20px;margin:0}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.btn.dark{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{text-align:left;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:92px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.tile.on{background:var(--eco);border-color:var(--eco);color:#fff}
+.tile small{font-size:12px;opacity:.85}
+.room{text-align:left;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:138px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.big{font-size:34px;font-weight:600;letter-spacing:-1px;line-height:40px}
+.chip{align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mut);margin-top:4px}
+.chip.hot{background:var(--warm);color:var(--warmink)}
+.back{align-self:flex-start;background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--mut);font-weight:500}
+.step{display:flex;align-items:center;justify-content:space-between}
+.round{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--app);font-size:28px;line-height:1}
+.mode{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;min-height:68px;background:var(--card);border:2px solid var(--line);text-align:left}
+.mode.on{border-color:var(--sel)}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mut)}
+.mode.on .dot{border:6px solid var(--sel)}
+.mode b{display:block;font-size:16px}.mode span.d{display:block;font-size:13px;line-height:18px;color:var(--mut)}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--eco);font-weight:600;text-align:left}
+.seg{display:grid;gap:8px}
+.seg button{min-height:44px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.seg button.on{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.bar{display:flex;align-items:center;gap:10px}.bar span.l{width:34px;font-size:13px;font-weight:600}
+.bar .b{flex:1;height:26px;border-radius:7px;overflow:hidden;display:flex;gap:2px}
+.row{display:flex;align-items:center;gap:10px;min-height:68px;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.sm{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--app);font-size:22px}
+.val{width:52px;text-align:center;font-size:20px;font-weight:700}
+.lst a,.lst button{display:flex;justify-content:space-between;align-items:center;padding:0 16px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;color:var(--ink);text-decoration:none;font-size:15px}
+.lst :last-child{border:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+label.f input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--app)}
+nav{height:76px;flex:none;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--mut)}
+nav button.on{color:var(--ink);font-weight:600}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:var(--sel);color:var(--selink);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.daybtn{background:none;border:0;padding:0;width:100%;min-height:30px;text-align:left}
+.ed{position:relative;height:56px;border-radius:10px;background:var(--eco);touch-action:none;margin:0 6px}
+.blk{position:absolute;top:0;bottom:0;background:var(--home);border-radius:8px}
+.hd{position:absolute;top:0;bottom:0;width:30px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
+.hd.l{left:-15px}.hd.r{right:-15px}
+.hd::after{content:'';width:8px;height:30px;border-radius:4px;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
+.tm{display:flex;align-items:center;gap:8px}.tm span.n{width:52px;font-size:14px;color:var(--mut)}.tm b{width:56px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+
+.pin{display:flex;flex-direction:column;gap:14px;margin:auto 0}.pin input{min-height:52px;font-size:22px;letter-spacing:6px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.busy{opacity:.55;pointer-events:none}
+.demo{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;line-height:18px;color:var(--mut);margin:0}</style>
+<div class="wrap">
+  <div class="phone" style="position:relative">
+    <main id="screen" aria-live="polite"><h1>Heating</h1><p class="sub">Loading…</p></main>
+    <nav aria-label="Main menu" id="nav">
+      <button data-go="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button data-go="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+    </nav>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+<script>
+{
+const UI={Program:'schema',Comfort:'comfort',Eco:'eco',Boost:'boost',Frost:'frost',Off:'off'};
+const API=Object.fromEntries(Object.entries(UI).map(([a,b])=>[b,a]));
+const LIM={comfort:[5.5,30],eco:[5,19],frost:[.5,10],boost:[5,30]};
+const WORD={schema:'Follow schedule',comfort:'Home',eco:'Eco',boost:'Boost',frost:'Frost protection',off:'Off'};
+const fmt=n=>n==null?'–':(Number.isInteger(n)?String(n):n.toFixed(1))+'°';
+const icon=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const scr=document.getElementById('screen');
+let data=null,route='home',more=false,needPin=false,err='';
+let pin='';try{pin=localStorage.getItem('heat-pin')||''}catch(_){}
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)};
+
+async function call(method,body){
+  const r=await fetch('/api/heat',{method,headers:{'X-Pin':pin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){needPin=true;render();throw new Error('pin')}
+  const j=await r.json().catch(()=>({error:'Bad answer from server'}));
+  if(!r.ok)throw new Error(j.error||'Something went wrong');
+  needPin=false;return j;
+}
+async function load(quiet){try{data=await call('GET');err=''}catch(e){if(e.message!=='pin'){err=e.message;if(quiet)toast(err)}}render()}
+let pending=null,timer=null;
+function send(body,msg){
+  clearTimeout(timer);pending=body;
+  timer=setTimeout(async()=>{const b=pending;pending=null;try{data=await call('POST',b);toast(msg||'Saved')}catch(e){if(e.message!=='pin')toast(e.message);load(true)}render()},body.action==='temp'?700:0);
+}
+const room=z=>data.rooms.find(r=>String(r.zone)===z);
+const modeOf=r=>UI[r.mode]||'off';
+
+function pinView(){return `<div class="pin"><h1>Heating</h1><p class="sub">Enter the code you set as APP_PIN in Vercel.</p><form id="pinf" style="display:flex;flex-direction:column;gap:12px"><label class="f">Code<input id="pinv" inputmode="numeric" autocomplete="current-password" type="password" required></label><button class="btn dark" style="min-height:48px">Open</button></form></div>`}
+
+function home(){
+  const rs=data.rooms;const same=rs.length&&rs.every(r=>r.mode===rs[0].mode)?modeOf(rs[0]):null;
+  const flat=rs.some(r=>r.temps.eco!=null&&r.temps.comfort!=null&&r.temps.eco>=r.temps.comfort);
+  return `<div><h1>${esc(data.home||'Home')}</h1><p class="sub">${same?'All rooms: <strong>'+WORD[same]+'</strong>':'Rooms are on different modes'}</p></div>
+  ${data.demo?'<p class="demo">Demo data. Add your CleverTouch login in Vercel to control your own radiators.</p>':''}
+  ${err?`<p class="warn">${esc(err)}</p>`:''}
+  ${flat?`<div class="card" style="background:var(--warm);border:0;padding:16px;display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-weight:600">Eco saves nothing right now</p><p style="margin:0;font-size:14px;line-height:20px;color:var(--warmink)">Eco is as warm as Home in at least one room. Lower Eco to 16–17° so nights and time away cost less.</p><button class="btn dark" style="align-self:flex-start" data-go="settings">Change temperatures</button></div>`:''}
+  <div class="grid2">
+    <button class="tile" data-act="all" data-m="eco">${icon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9')}<b style="font-size:15px">Everyone out</b><small style="color:var(--mut);opacity:1">Eco in every room</small></button>
+    <button class="tile" data-act="all" data-m="schema">${icon('M3 4h18v17H3zM3 9h18M8 2v4M16 2v4')}<b style="font-size:15px">Follow schedule</b><small style="color:var(--mut);opacity:1">In every room</small></button>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Rooms</h2><button class="link" style="padding:0;min-height:32px" data-act="refresh">Refresh</button></div>
+  <div class="grid2">${rs.map(r=>{const m=modeOf(r);const t=LIM[m]?r.temps[m]:null;return `<button class="room" data-go="${esc(r.zone)}"><b style="font-size:15px">${esc(r.name)}</b><span class="big">${fmt(r.current)}</span><span style="font-size:13px;color:var(--mut)">${WORD[m]}${t!=null?' · '+fmt(t):''}</span><span class="chip ${r.heating?'hot':''}">${r.heating?'Heating':'Idle'}</span></button>`}).join('')}</div>`;
+}
+
+function roomView(r){
+  const mode=modeOf(r);
+  const base=[['schema','Follow schedule','Switches between Home and Eco by itself','Auto'],['comfort','Home','Comfortable warmth all the time',fmt(r.temps.comfort)],['eco','Eco','A little cooler, for nights and when you are out',fmt(r.temps.eco)],['boost','Boost','Warmer for a while, then back again',fmt(r.temps.boost)]];
+  const extra=[['frost','Frost protection','Just enough to stop freezing. For long trips',fmt(r.temps.frost)],['off','Off','The radiator does not heat at all','Off']];
+  const list=more||mode==='frost'||mode==='off'?base.concat(extra):base;
+  let help,warn=false;
+  if(mode==='eco'&&r.temps.eco>=r.temps.comfort){help='Same as Home, so Eco saves nothing. Try 16–17°.';warn=true}
+  else if(mode==='schema')help='Follows the weekly program on your Touch E3, switching between Home '+fmt(r.temps.comfort)+' and Eco '+fmt(r.temps.eco)+'.';
+  else if(mode==='boost')help='Heats to '+fmt(r.temps.boost)+' for the boost time set on the radiator, then goes back.';
+  else if(mode==='off'){help='The room can get very cold. Choose Frost protection instead if you travel.';warn=true}
+  else help='The radiator heats until the room reaches '+fmt(r.temps[mode])+', then rests.';
+  const heading={schema:'Run by the schedule',comfort:'Home temperature',eco:'Eco temperature',boost:'Boost temperature',frost:'Frost protection',off:'The radiator is off'}[mode];
+  return `<button class="back" data-go="home">${icon('M15 18l-6-6 6-6')}All rooms</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1 style="font-size:28px">${esc(r.name)}</h1><span class="sub" style="font-size:14px">${r.heating?'Heating now':'In the room now'}</span></div><span style="font-size:52px;font-weight:600;letter-spacing:-2px;line-height:56px">${fmt(r.current)}</span></div>
+  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+    <span style="font-size:14px;font-weight:600;color:var(--mut)">${heading}</span>
+    ${LIM[mode]?`<div class="step"><button class="round" data-act="step" data-z="${esc(r.zone)}" data-k="${mode}" data-d="-1" aria-label="Lower the temperature">−</button><span style="font-size:48px;font-weight:700;letter-spacing:-1.5px">${fmt(r.temps[mode])}</span><button class="round" data-act="step" data-z="${esc(r.zone)}" data-k="${mode}" data-d="1" aria-label="Raise the temperature">+</button></div>`:''}
+    <p class="${warn?'warn':''}" style="margin:0;font-size:14px;line-height:20px;${warn?'':'color:var(--mut)'}">${help}</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px"><h2>How should the room be heated?</h2>
+    <div role="radiogroup" aria-label="Mode" style="display:flex;flex-direction:column;gap:8px">${list.map(([id,ti,de,te])=>`<button class="mode ${id===mode?'on':''}" role="radio" aria-checked="${id===mode}" data-act="mode" data-z="${esc(r.zone)}" data-m="${id}"><span class="dot"></span><span style="flex:1"><b>${ti}</b><span class="d">${de}</span></span><span style="font-weight:600">${te}</span></button>`).join('')}</div>
+    <button class="link" data-act="more">${more?'Fewer modes':'More modes: Frost protection and Off'}</button>
+  </div>`;
+}
+
+function settings(){
+  const f=data.rooms[0]||{temps:{}};
+  const rows=[['comfort','Home','5.5–30°','var(--home)'],['eco','Eco','5–19°, below Home','var(--eco)'],['frost','Frost protection','0.5–10°','#8FB4D9']];
+  return `<h1>Settings</h1>
+  <div style="display:flex;flex-direction:column;gap:8px"><h2>Temperatures for every room</h2><p style="margin:0;font-size:13px;color:var(--mut)">Changing a value here sets it on all radiators. You can still adjust a single room from its page.</p>
+    <div class="card" style="padding:4px 16px">${rows.map(([k,n,rg,c])=>`<div class="row"><span class="sw" style="background:${c}"></span><span style="flex:1"><b style="display:block;font-size:16px">${n}</b><span style="font-size:12px;color:var(--mut)">${rg}</span></span><button class="sm" data-act="step" data-z="all" data-k="${k}" data-d="-1" aria-label="Lower ${n}">−</button><span class="val">${fmt(f.temps[k])}</span><button class="sm" data-act="step" data-z="all" data-k="${k}" data-d="1" aria-label="Raise ${n}">+</button></div>`).join('')}</div>
+    ${f.temps.eco>=f.temps.comfort?'<p class="warn">Eco is as warm as Home, so the schedule saves nothing. Lower Eco to 16–17°.</p>':''}</div>
+  <div style="display:flex;flex-direction:column;gap:8px"><h2>Weekly schedule</h2><p class="sub" style="font-size:14px;line-height:20px">Rooms on Follow schedule use the week program stored in your Touch E3. Edit the times on the Touch E3 panel or in the CleverTouch app; this app cannot change them yet.</p></div>
+  <div class="card lst"><button data-act="forget"><span>Forget code on this phone</span><span style="font-size:13px;color:var(--mut)">Log out</span></button></div>`;
+}
+
+function render(){
+  const nav=document.getElementById('nav');
+  if(needPin){nav.hidden=true;scr.innerHTML=pinView();return}
+  nav.hidden=false;
+  if(!data){scr.innerHTML=`<h1>Heating</h1>${err?`<p class="warn">${esc(err)}</p><button class="btn" data-act="refresh">Try again</button>`:'<p class="sub">Loading…</p>'}`;return}
+  const r=room(route);
+  scr.innerHTML=r?roomView(r):route==='settings'?settings():home();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===route||(r&&b.dataset.go==='home')));
+}
+function go(id){route=id;more=false;if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);scr.scrollTop=0;render()}
+
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const a=e.target.closest('[data-act]');if(!a||!data&&a.dataset.act!=='refresh')return;
+  const act=a.dataset.act;
+  if(act==='refresh'){load(true);toast('Updating');return}
+  if(act==='more'){more=!more;render();return}
+  if(act==='forget'){try{localStorage.removeItem('heat-pin')}catch(_){}pin='';needPin=true;render();return}
+  if(act==='mode'){const r=room(a.dataset.z);r.mode=API[a.dataset.m];render();send({zone:r.zone,action:'mode',mode:API[a.dataset.m]},r.name+': '+WORD[a.dataset.m]);return}
+  if(act==='all'){data.rooms.forEach(r=>r.mode=API[a.dataset.m]);render();send({zone:'all',action:'mode',mode:API[a.dataset.m]},'All rooms: '+WORD[a.dataset.m]);return}
+  if(act==='step'){const k=a.dataset.k,L=LIM[k],z=a.dataset.z;const rs=z==='all'?data.rooms:[room(z)];const v=Math.min(L[1],Math.max(L[0],(rs[0].temps[k]??L[0])+Number(a.dataset.d)*.5));rs.forEach(r=>r.temps[k]=v);render();send({zone:z,action:'temp',type:k,value:v},WORD[k==='comfort'?'comfort':k]+' set to '+fmt(v))}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='pinf')return;e.preventDefault();pin=document.getElementById('pinv').value.trim();try{localStorage.setItem('heat-pin',pin)}catch(_){}needPin=false;load()});
+addEventListener('hashchange',()=>{route=location.hash.slice(1)||'home';render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!needPin)load(true)});
+setInterval(()=>{if(!document.hidden&&!needPin&&!pending)load(true)},60000);
+route=location.hash.slice(1)||'home';
+load();
+}
+</script>
+</body>
+</html>

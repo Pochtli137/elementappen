@@ -1,0 +1,2 @@
+clevertouch==0.6.2
+aiohttp>=3.9

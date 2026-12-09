@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heating app prototype</title>
+<meta name="claude:search" content="Clickable prototype of a redesigned app for controlling electric radiators at home. You see every room with its current temperature, pick a mode per room (follow schedule, home, eco, boost, frost protection, off), set a weekly schedule by dragging or nudging the Home blocks of each day and copying a day to others, and set temperatures. A calm, light mobile app in a phone frame, like a thermostat or smart-home app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, matter-of-fact, an appliance that explains itself
+   IDEA: the wall thermostat, in plain words
+   PICTURE: the app itself in a phone frame, centred
+   COLOUR and TYPE: warm white ground, ink text, orange for Home heat, blue for Eco; Inter
+   LAYOUT: one column, phone frame on large screens, full screen on mobile */
+:root{color-scheme:light dark;--bg:light-dark(#E9E7E1,#0F0F0E);--app:light-dark(#F5F4F0,#171715);--card:light-dark(#FFFFFF,#22221F);--ink:light-dark(#1A1A18,#F2F1EC);--mut:light-dark(#5F5E5A,#B1AFA8);--line:light-dark(#E2E0DA,#34332F);--soft:light-dark(#EFEEE9,#2B2A27);--warm:light-dark(#FBEADB,#3A2416);--warmink:light-dark(#8A3208,#F4B68A);--home:#E8894A;--eco:light-dark(#1E5AA8,#6FA3E6);--sel:light-dark(#1A1A18,#F2F1EC);--selink:light-dark(#FFFFFF,#171715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--eco);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px}
+.phone{width:390px;max-width:100%;height:844px;background:var(--app);border-radius:44px;border:10px solid #1A1A18;box-shadow:0 30px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+.note{font-size:13px;color:var(--mut);text-align:center;max-width:390px}
+@media(max-width:600px){.wrap{padding:0;justify-content:flex-start}.phone{width:100%;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none}.note{padding:0 16px 16px}}
+#screen{flex:1;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.5px}
+h2{margin:0;font-size:18px}
+.sub{margin:0;font-size:15px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.warn{background:var(--warm);color:var(--warmink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:20px;margin:0}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px}
+.btn.dark{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{text-align:left;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:92px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.tile.on{background:var(--eco);border-color:var(--eco);color:#fff}
+.tile small{font-size:12px;opacity:.85}
+.room{text-align:left;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:138px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.big{font-size:34px;font-weight:600;letter-spacing:-1px;line-height:40px}
+.chip{align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mut);margin-top:4px}
+.chip.hot{background:var(--warm);color:var(--warmink)}
+.back{align-self:flex-start;background:none;border:0;padding:0;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--mut);font-weight:500}
+.step{display:flex;align-items:center;justify-content:space-between}
+.round{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--app);font-size:28px;line-height:1}
+.mode{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;min-height:68px;background:var(--card);border:2px solid var(--line);text-align:left}
+.mode.on{border-color:var(--sel)}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mut)}
+.mode.on .dot{border:6px solid var(--sel)}
+.mode b{display:block;font-size:16px}.mode span.d{display:block;font-size:13px;line-height:18px;color:var(--mut)}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--eco);font-weight:600;text-align:left}
+.seg{display:grid;gap:8px}
+.seg button{min-height:44px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.seg button.on{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.bar{display:flex;align-items:center;gap:10px}.bar span.l{width:34px;font-size:13px;font-weight:600}
+.bar .b{flex:1;height:26px;border-radius:7px;overflow:hidden;display:flex;gap:2px}
+.row{display:flex;align-items:center;gap:10px;min-height:68px;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.sm{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--app);font-size:22px}
+.val{width:52px;text-align:center;font-size:20px;font-weight:700}
+.lst a,.lst button{display:flex;justify-content:space-between;align-items:center;padding:0 16px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;color:var(--ink);text-decoration:none;font-size:15px}
+.lst :last-child{border:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+label.f input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--app)}
+nav{height:76px;flex:none;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:8px}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--mut)}
+nav button.on{color:var(--ink);font-weight:600}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:var(--sel);color:var(--selink);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.daybtn{background:none;border:0;padding:0;width:100%;min-height:30px;text-align:left}
+.ed{position:relative;height:56px;border-radius:10px;background:var(--eco);touch-action:none;margin:0 6px}
+.blk{position:absolute;top:0;bottom:0;background:var(--home);border-radius:8px}
+.hd{position:absolute;top:0;bottom:0;width:30px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
+.hd.l{left:-15px}.hd.r{right:-15px}
+.hd::after{content:'';width:8px;height:30px;border-radius:4px;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
+.tm{display:flex;align-items:center;gap:8px}.tm span.n{width:52px;font-size:14px;color:var(--mut)}.tm b{width:56px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+</style>
+<div class="wrap">
+  <div class="phone" style="position:relative">
+    <main id="screen" aria-live="polite"><h1>The flat</h1><p class="sub">Loading…</p></main>
+    <nav aria-label="Main menu">
+      <button data-go="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+      <button data-go="schedule"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Schedule</button>
+      <button data-go="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button>
+    </nav>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+  <p class="note">Prototype. Room temperatures are taken from your screenshots of 9 December. Nothing is sent to the radiators.</p>
+</div>
+<script>
+{
+const S={comfort:19,eco:19,frost:7,boost:28,away:false,preset:'work',more:false,
+  rooms:[{id:'living-room',name:'Living room',temp:18.1,mode:'eco',hours:2},{id:'bedroom-1',name:'Bedroom 1',temp:19.5,mode:'eco',hours:2},{id:'bedroom-2',name:'Bedroom 2',temp:18.8,mode:'eco',hours:2},{id:'kitchen',name:'Kitchen',temp:19.8,mode:'eco',hours:2}]};
+const LIM={comfort:[5.5,30],eco:[5,19],frost:[.5,10],boost:[5,30]};
+const NAME={comfort:'Home',eco:'Eco',frost:'Frost protection',boost:'Boost'};
+const PRE={work:{label:'Work week',help:'Weekdays: Home 6:30–8:30 and 16:00–22:30, Eco otherwise. Weekends: Home 8–23.'},home:{label:'Home all day',help:'Every day: Home 6:30–22:30, Eco at night.'},eco:{label:'Always eco',help:'Eco around the clock. Good if you are away for a few days.'}};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const FULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const PRESETS={work:i=>i<5?[[6.5,8.5],[16,22.5]]:[[8,23]],home:()=>[[6.5,22.5]],eco:()=>[]};
+S.days=DAYS.map((_,i)=>PRESETS.work(i));S.edit=null;
+const fmt=n=>(Number.isInteger(n)?String(n):n.toFixed(1))+'°';
+const hm=h=>{const m=Math.round((h%1)*60);return Math.floor(h)+':'+String(m).padStart(2,'0')};
+const segs=i=>{const out=[];let t=0;for(const [a,b] of S.days[i]){if(a>t)out.push([t,a,'e']);out.push([a,b,'c']);t=b}if(t<24)out.push([t,24,'e']);return out};
+const norm=i=>{const b=S.days[i].map(x=>[Math.max(0,Math.min(24,x[0])),Math.max(0,Math.min(24,x[1]))]).filter(x=>x[1]-x[0]>=.25).sort((x,y)=>x[0]-y[0]);const m=[];for(const x of b){const l=m[m.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push([...x])}S.days[i]=m};
+const now=()=>{const d=new Date();return{i:(d.getDay()+6)%7,h:d.getHours()+d.getMinutes()/60}};
+const cur=()=>{const n=now();const s=segs(n.i).find(x=>n.h>=x[0]&&n.h<x[1])||[0,24,'e'];return{k:s[2]==='c'?'comfort':'eco',end:s[1]}};
+const target=r=>{if(S.away)return S.eco;if(r.mode==='off')return null;if(r.mode==='schema')return S[cur().k];return S[r.mode]};
+const icon=d=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const scr=document.getElementById('screen');
+let route='home';
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1600)};
+const allSame=()=>{const m=S.rooms[0].mode;return S.rooms.every(r=>r.mode===m)?m:null};
+const modeWord=m=>({schema:'Follow schedule',comfort:'Home',eco:'Eco',boost:'Boost',frost:'Frost protection',off:'Off'})[m];
+const insight=()=>S.eco>=S.comfort?`<div class="card" style="background:var(--warm);border:0;padding:16px;display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-weight:600">Eco mode saves nothing right now</p><p style="margin:0;font-size:14px;line-height:20px;color:var(--warmink)">Home and Eco are both ${fmt(S.comfort)}. Lower Eco to 16–17° and heating gets cheaper while you sleep and are out.</p><button class="btn dark" style="align-self:flex-start" data-go="settings">Change temperatures</button></div>`:'';
+
+function home(){
+  const m=allSame();
+  const summary=S.away?'You are away. All rooms are on <strong style="color:var(--eco)">Eco, '+fmt(S.eco)+'</strong>':m?'All rooms: <strong>'+modeWord(m)+(target(S.rooms[0])!==null?', '+fmt(target(S.rooms[0])):'')+'</strong>':'Rooms are on different modes';
+  const d=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  return `<div><p class="sub" style="font-size:14px">${d.charAt(0).toUpperCase()+d.slice(1)}</p><h1>The flat</h1><p class="sub">${summary}</p></div>
+  ${insight()}
+  <div class="grid2">
+    <button class="tile ${S.away?'on':''}" data-act="away" aria-pressed="${S.away}">${icon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9')}<b style="font-size:15px">${S.away?'We are away':'We are leaving'}</b><small>${S.away?'Tap when you are back home':'Eco in every room'}</small></button>
+    <button class="tile" data-go="settings">${icon('M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2')}<b style="font-size:15px">Holiday</b><small style="color:var(--mut);opacity:1">Frost protection until you return</small></button>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Rooms</h2><span style="font-size:13px;color:var(--mut)">Tap to change</span></div>
+  <div class="grid2">${S.rooms.map(r=>{const t=target(r);const hot=t!==null&&r.temp<t;return `<button class="room" data-go="${r.id}"><b style="font-size:15px">${r.name}</b><span class="big">${fmt(r.temp)}</span><span style="font-size:13px;color:var(--mut)">${t===null?'Switched off':'Target '+fmt(t)}</span><span class="chip ${hot?'hot':''}">${S.away?'Away':hot?'Heating':'Idle'}</span></button>`}).join('')}</div>`;
+}
+
+function room(r){
+  const t=target(r);const mode=r.mode;
+  const base=[['schema','Follow schedule','Switches between Home and Eco by itself','Auto'],['comfort','Home','Comfortable warmth all the time',fmt(S.comfort)],['eco','Eco','A little cooler, for nights and when you are out',fmt(S.eco)],['boost','Boost','Warmer for a while, then back again',fmt(S.boost)]];
+  const extra=[['frost','Frost protection','Just enough to stop freezing. For long trips',fmt(S.frost)],['off','Off','The radiator does not heat at all','Off']];
+  const list=S.more||mode==='frost'||mode==='off'?base.concat(extra):base;
+  let help,warn=false;
+  if(S.away){help='You are away, so the room is on Eco. Tap We are away on the home screen when you are back.';}
+  else if(mode==='eco'&&S.eco>=S.comfort){help='Same as Home, so Eco saves nothing. Try 16–17°.';warn=true}
+  else if(mode==='schema'){const c=cur();help=NAME[c.k]+' '+fmt(S[c.k])+' until '+hm(c.end)+'. Change the times under Schedule.'}
+  else if(mode==='boost'){help='Heats to '+fmt(S.boost)+' for '+r.hours+' h, then back to the schedule.'}
+  else if(mode==='off'){help='The room can get very cold. Choose Frost protection instead if you travel.';warn=true}
+  else help='The radiator heats until the room reaches '+fmt(t)+', then rests.';
+  const heading={schema:'Run by the schedule',comfort:'Home temperature',eco:'Eco temperature',boost:'Boost',frost:'Frost protection',off:'The radiator is off'}[mode];
+  return `<button class="back" data-go="home">${icon('M15 18l-6-6 6-6')}All rooms</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1 style="font-size:28px">${r.name}</h1><span class="sub" style="font-size:14px">In the room now</span></div><span style="font-size:52px;font-weight:600;letter-spacing:-2px;line-height:56px">${fmt(r.temp)}</span></div>
+  <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+    <span style="font-size:14px;font-weight:600;color:var(--mut)">${heading}</span>
+    ${LIM[mode]&&!S.away?`<div class="step"><button class="round" data-act="step" data-k="${mode}" data-d="-1" aria-label="Lower the temperature">−</button><span style="font-size:48px;font-weight:700;letter-spacing:-1.5px">${fmt(S[mode])}</span><button class="round" data-act="step" data-k="${mode}" data-d="1" aria-label="Raise the temperature">+</button></div>`:''}
+    ${mode==='schema'&&!S.away?`<button class="btn" style="align-self:flex-start" data-go="schedule">View schedule</button>`:''}
+    ${mode==='boost'&&!S.away?`<div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))" role="group" aria-label="How long">${[1,2,3,6].map(h=>`<button class="${h===r.hours?'on':''}" data-act="hours" data-h="${h}">${h} h</button>`).join('')}</div>`:''}
+    <p class="${warn?'warn':''}" style="margin:0;font-size:14px;line-height:20px;${warn?'':'color:var(--mut)'}">${help}</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px"><h2>How should the room be heated?</h2>
+    <div role="radiogroup" aria-label="Mode" style="display:flex;flex-direction:column;gap:8px">${list.map(([id,ti,de,te])=>`<button class="mode ${id===mode?'on':''}" role="radio" aria-checked="${id===mode}" data-act="mode" data-m="${id}"><span class="dot"></span><span style="flex:1"><b>${ti}</b><span class="d">${de}</span></span><span style="font-weight:600">${te}</span></button>`).join('')}</div>
+    <button class="link" data-act="more">${S.more?'Fewer modes':'More modes: Frost protection and Off'}</button>
+  </div>`;
+}
+
+function schema(){
+  if(S.edit!==null)return editor();
+  const n=now();const help=S.preset==='custom'?'Your own times. Tap a day to change it.':PRE[S.preset].help;
+  return `<div><h1>Weekly schedule</h1><p class="sub">Applies to every room on Follow schedule</p></div>
+  <div class="grid2">
+    <button class="tile" style="min-height:60px;flex-direction:row;align-items:center" data-go="settings"><span class="sw" style="background:var(--home)"></span><span><span style="font-size:13px;color:var(--mut);display:block">Home</span><b style="font-size:18px">${fmt(S.comfort)}</b></span></button>
+    <button class="tile" style="min-height:60px;flex-direction:row;align-items:center" data-go="settings"><span class="sw" style="background:var(--eco)"></span><span><span style="font-size:13px;color:var(--mut);display:block">Eco</span><b style="font-size:18px">${fmt(S.eco)}</b></span></button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600;color:var(--mut)">Start from a pattern</span>
+    <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="radiogroup" aria-label="Pattern">${Object.entries(PRE).map(([k,v])=>`<button class="${k===S.preset?'on':''}" role="radio" aria-checked="${k===S.preset}" data-act="preset" data-p="${k}">${v.label}</button>`).join('')}</div>
+    <p style="margin:0;font-size:13px;line-height:18px;color:var(--mut)">${help}</p></div>
+  <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+    ${DAYS.map((d,i)=>`<button class="bar daybtn" data-act="edit" data-i="${i}" aria-label="Change ${FULL[i]}"><span class="l" style="${i===n.i?'color:var(--eco)':''}">${d}</span><span class="b" style="position:relative">${segs(i).map(([a,b,k])=>`<span style="flex:${b-a} 1 0;background:${k==='c'?'var(--home)':'var(--eco)'}"></span>`).join('')}${i===n.i?`<span style="position:absolute;top:0;bottom:0;left:${n.h/24*100}%;width:2px;background:var(--ink)" title="Now"></span>`:''}</span></button>`).join('')}
+    <div style="display:flex;justify-content:space-between;padding-left:44px;font-size:11px;color:var(--mut)"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  </div>
+  <p style="margin:0;font-size:13px;color:var(--mut)">Tap a day to change its times. The line shows where you are right now.</p>`;
+}
+function editor(){
+  const i=S.edit,b=S.days[i];
+  return `<button class="back" data-act="close">${icon('M15 18l-6-6 6-6')}Week</button>
+  <div><h1>${FULL[i]}</h1><p class="sub">Orange is Home, ${fmt(S.comfort)}. Blue is Eco, ${fmt(S.eco)}. Drag the white handles, or use − and +.</p></div>
+  <div class="card" style="padding:18px 14px 10px;display:flex;flex-direction:column;gap:8px">
+    <div class="ed" id="ed">${b.map(([s,e],k)=>`<div class="blk" style="left:${s/24*100}%;width:${(e-s)/24*100}%"><span class="hd l" data-drag="0" data-k="${k}"></span><span class="hd r" data-drag="1" data-k="${k}"></span></div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut);padding:0 2px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">${b.length?b.map(([s,e],k)=>`<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">Home block ${k+1}</b><button class="btn" data-act="del" data-k="${k}" aria-label="Remove home block ${k+1}">Remove</button></div>
+    ${[['Starts',s,0],['Ends',e,1]].map(([lab,v,ed])=>`<div class="tm"><span class="n">${lab}</span><button class="sm" data-act="t" data-k="${k}" data-e="${ed}" data-d="-1" aria-label="${lab} 15 minutes earlier">−</button><b id="t-${k}-${ed}">${hm(v)}</b><button class="sm" data-act="t" data-k="${k}" data-e="${ed}" data-d="1" aria-label="${lab} 15 minutes later">+</button></div>`).join('')}
+  </div>`).join(''):'<p class="sub">No Home blocks. Eco all day.</p>'}</div>
+  <button class="btn" data-act="add" style="min-height:48px">+ Add Home block</button>
+  <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;font-weight:600;color:var(--mut)">Copy ${FULL[i]} to</span>
+    <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-act="copy" data-c="wk">Weekdays</button><button data-act="copy" data-c="we">Weekend</button><button data-act="copy" data-c="all">Every day</button></div></div>
+  <button class="btn dark" data-act="close" style="min-height:48px">Done</button>`;
+}
+
+function settings(){
+  const rows=[['comfort','Home','5.5–30°','var(--home)'],['eco','Eco','5–19°, below Home','var(--eco)'],['frost','Frost protection','0.5–10°','#8FB4D9']];
+  return `<h1>Settings</h1>
+  <div style="display:flex;flex-direction:column;gap:8px"><h2>Temperatures</h2><p style="margin:0;font-size:13px;color:var(--mut)">Applies to every room. The schedule switches between Home and Eco.</p>
+    <div class="card" style="padding:4px 16px">${rows.map(([k,n,r,c])=>`<div class="row"><span class="sw" style="background:${c}"></span><span style="flex:1"><b style="display:block;font-size:16px">${n}</b><span style="font-size:12px;color:var(--mut)">${r}</span></span><button class="sm" data-act="step" data-k="${k}" data-d="-1" aria-label="Lower ${n}">−</button><span class="val">${fmt(S[k])}</span><button class="sm" data-act="step" data-k="${k}" data-d="1" aria-label="Raise ${n}">+</button></div>`).join('')}</div>
+    ${S.eco>=S.comfort?'<p class="warn">Eco is as warm as Home, so the schedule saves nothing. Lower Eco to 16–17°.</p>':''}</div>
+  <div style="display:flex;flex-direction:column;gap:8px"><h2>Holiday</h2>
+    <form class="card" id="hol" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div class="grid2"><label class="f">We leave<input type="date" id="d1" required></label><label class="f">We return<input type="date" id="d2" required></label></div>
+      <p style="margin:0;font-size:13px;color:var(--mut)">Every room stays on Frost protection, ${fmt(S.frost)}, while you are away.</p>
+      <button class="btn dark" style="min-height:48px">Start holiday</button>
+    </form></div>
+  <div class="card lst"><button data-go="living-room"><span>Energy use</span><span style="font-size:13px;color:var(--mut)">Per room</span></button><button data-act="na"><span>Weather location</span><span style="font-size:13px;color:var(--mut)">Not set</span></button><button data-act="na"><span>Account</span><span style="font-size:13px;color:var(--mut)">Log out</span></button></div>`;
+}
+
+function render(){
+  const r=S.rooms.find(x=>x.id===route);
+  scr.innerHTML=r?room(r):route==="schedule"?schema():route==='settings'?settings():home();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===route||(r&&b.dataset.go==='home')));
+}
+function go(id){route=id;if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id);scr.scrollTop=0;render()}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){S.more=false;S.edit=null;go(g.dataset.go);return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const r=S.rooms.find(x=>x.id===route);const act=a.dataset.act;
+  if(act==='away'){S.away=!S.away;toast(S.away?'Eco in every room':'Welcome home')}
+  if(act==='step'){const k=a.dataset.k,L=LIM[k];S[k]=Math.min(L[1],Math.max(L[0],S[k]+Number(a.dataset.d)*.5))}
+  if(act==='mode'&&r){r.mode=a.dataset.m;toast(r.name+': '+modeWord(r.mode))}
+  if(act==='hours'&&r)r.hours=Number(a.dataset.h);
+  if(act==='more')S.more=!S.more;
+  if(act==='preset'){S.preset=a.dataset.p;S.days=DAYS.map((_,i)=>PRESETS[S.preset](i));toast('Schedule saved')}
+  if(act==='edit')S.edit=Number(a.dataset.i);
+  if(act==='close'){S.edit=null;scr.scrollTop=0}
+  if(act==='t'){const i=S.edit,x=S.days[i][+a.dataset.k],e=+a.dataset.e;x[e]+=Number(a.dataset.d)*.25;if(e===0)x[0]=Math.min(x[0],x[1]-.25);else x[1]=Math.max(x[1],x[0]+.25);norm(i);S.preset='custom'}
+  if(act==='del'){S.days[S.edit].splice(+a.dataset.k,1);S.preset='custom'}
+  if(act==='add'){const i=S.edit;const g=segs(i).filter(x=>x[2]==='e').sort((x,y)=>(y[1]-y[0])-(x[1]-x[0]))[0];if(!g||g[1]-g[0]<.5){toast('No room left in the day');return}const len=Math.min(2,g[1]-g[0]-.25);const st=Math.round((g[0]+(g[1]-g[0]-len)/2)*4)/4;S.days[i].push([st,st+len]);norm(i);S.preset='custom'}
+  if(act==='copy'){const i=S.edit,c=a.dataset.c;const t=c==='wk'?[0,1,2,3,4]:c==='we'?[5,6]:[0,1,2,3,4,5,6];t.forEach(j=>{if(j!==i)S.days[j]=S.days[i].map(x=>[...x])});S.preset='custom';toast('Copied to '+(c==='wk'?'weekdays':c==='we'?'the weekend':'every day'));return render()}
+  if(act==='na'){toast('Not in the prototype');return}
+  render();
+});
+document.addEventListener('submit',e=>{e.preventDefault();const a=document.getElementById('d1').value,b=document.getElementById('d2').value;if(a&&b&&b<a){toast('Return must be after departure');return}toast('Holiday saved: '+a+' to '+b)});
+const fromHash=()=>{const h=location.hash.slice(1);route=["schedule","settings"].includes(h)||S.rooms.some(r=>r.id===h)?h:'home';render()};
+addEventListener('hashchange',fromHash);
+let drag=null;
+scr.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag]');if(!h)return;e.preventDefault();drag={k:+h.dataset.k,e:+h.dataset.drag,rect:document.getElementById('ed').getBoundingClientRect(),blk:h.parentElement};try{h.setPointerCapture(e.pointerId)}catch(_){}});
+scr.addEventListener('pointermove',e=>{if(!drag)return;const b=S.days[S.edit],x=b[drag.k];let v=Math.round((e.clientX-drag.rect.left)/drag.rect.width*96)/4;const pv=b[drag.k-1],nx=b[drag.k+1];if(drag.e===0)v=Math.max(pv?pv[1]:0,Math.min(v,x[1]-.25));else v=Math.min(nx?nx[0]:24,Math.max(v,x[0]+.25));x[drag.e]=v;drag.blk.style.left=x[0]/24*100+'%';drag.blk.style.width=(x[1]-x[0])/24*100+'%';const t=document.getElementById('t-'+drag.k+'-'+drag.e);if(t)t.textContent=hm(v)});
+const endDrag=()=>{if(!drag)return;drag=null;S.preset='custom';norm(S.edit);render()};
+scr.addEventListener('pointerup',endDrag);scr.addEventListener('pointercancel',endDrag);
+fromHash();
+}
+</script>
+</body>
+</html>
