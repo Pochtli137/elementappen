@@ -30,8 +30,11 @@
 
 ### 3. In the same raw dump
 
-- [ ] Look for firmware version and radiator model, to answer whether the Touch E3 and
-      the radiators run the latest firmware. The library exposes neither.
+- [x] Touch E3 firmware: V.03.05, read off the panel in a photo (9 Dec 2026). That is the
+      minimum the CleverTouch Gen.2 app requires. Whether a newer one exists is unknown.
+      The panel's screen has a black damaged patch over part of the menu.
+- [ ] Radiator model: the photo shows an LVI radiator with display, arrows and OK button,
+      but the model text under the logo is unreadable. Read the type plate, or look in the dump.
 - [ ] Look for energy use per room.
 
 ## Later
