@@ -33,8 +33,9 @@
 - [x] Touch E3 firmware: V.03.05, read off the panel in a photo (9 Dec 2026). That is the
       minimum the CleverTouch Gen.2 app requires. Whether a newer one exists is unknown.
       The panel's screen has a black damaged patch over part of the menu.
-- [ ] Radiator model: the photo shows an LVI radiator with display, arrows and OK button,
-      but the model text under the logo is unreadable. Read the type plate, or look in the dump.
+- [x] Radiator model: Yali Digital. The type plate on one radiator reads "YALI D C0509521",
+      "a RETTIG product" (photo, 9 Dec 2026). Yali Digital is one of the three models that
+      pair with the Touch E3. Only one of the four radiators has been checked.
 - [ ] Look for energy use per room.
 
 ## Later
