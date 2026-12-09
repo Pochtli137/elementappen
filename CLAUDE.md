@@ -18,6 +18,7 @@ hard to understand. Goal: an app Kim understands and can use. Not a product, not
 - `devserver.py`: local test server with demo data: `python3 devserver.py` -> http://127.0.0.1:8765
 
 ## Status
+- Current state and next steps live in `TODO.md`.
 - Tested only against demo data. The live path (real CleverTouch account) has NOT been run yet.
   First real run: check `_snapshot()` field mapping (zone labels, temps in tenths of F converted to C).
 - Deployed 9 Dec 2026 on demo data: https://elementappen.vercel.app (Vercel project `elementappen`,
