@@ -20,8 +20,11 @@ hard to understand. Goal: an app Kim understands and can use. Not a product, not
 ## Status
 - Tested only against demo data. The live path (real CleverTouch account) has NOT been run yet.
   First real run: check `_snapshot()` field mapping (zone labels, temps in tenths of F converted to C).
-- Not deployed. The Vercel MCP connector got 403 (no permission to create projects);
-  deploy with the Vercel CLI: `vercel deploy --prod`, then set the env vars and deploy again.
+- Deployed 9 Dec 2026 on demo data: https://heating-app-hazel.vercel.app (Vercel project `heating-app`,
+  deployed with the CLI, not connected to git: run `vercel deploy --prod` after changes).
+  Repo: github.com/Pochtli137/heating-app (public). Commits use the GitHub noreply address.
+- Next: add CT_EMAIL, CT_PASSWORD, APP_PIN with `vercel env add <NAME> production`, then deploy again.
+- The pin has no rate limit and the source is public: use a long code, not four digits.
 - Missing: editing the weekly program (the library has no call for it). The schedule lives in the
   Touch E3; an editor would need the program endpoints reverse-engineered from e3.lvi.eu.
 
