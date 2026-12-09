@@ -1,4 +1,6 @@
-# Elementappen: a simple app for your LVI/Purmo radiators (Touch E3)
+# Elementappen: an unofficial web app for CleverTouch radiators (LVI/Purmo, Touch E3)
+
+Live demo: https://elementappen.vercel.app. Not made by or affiliated with Purmo Group.
 
 A small web app you can add to your phone's home screen. It talks to the same
 CleverTouch cloud as the official app, through the open-source `clevertouch`
