@@ -21,7 +21,7 @@ hard to understand. Goal: an app Kim understands and can use. Not a product, not
 - Tested only against demo data. The live path (real CleverTouch account) has NOT been run yet.
   First real run: check `_snapshot()` field mapping (zone labels, temps in tenths of F converted to C).
 - Deployed 9 Dec 2026 on demo data: https://heating-app-hazel.vercel.app (Vercel project `heating-app`,
-  deployed with the CLI, not connected to git: run `vercel deploy --prod` after changes).
+  connected to the GitHub repo: a push to `main` deploys to production).
   Repo: github.com/Pochtli137/heating-app (public). Commits use the GitHub noreply address.
 - Next: add CT_EMAIL, CT_PASSWORD, APP_PIN with `vercel env add <NAME> production`, then deploy again.
 - The pin has no rate limit and the source is public: use a long code, not four digits.
