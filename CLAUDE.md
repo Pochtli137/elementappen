@@ -1,4 +1,4 @@
-# heating-app
+# Elementappen
 
 A simple web app (phone-first) to control Kim's LVI/Purmo electric radiators, which sit behind a
 Touch E3 hub and the CleverTouch cloud. It replaces the official "CleverTouch Gen.2" app, which is
@@ -20,9 +20,9 @@ hard to understand. Goal: an app Kim understands and can use. Not a product, not
 ## Status
 - Tested only against demo data. The live path (real CleverTouch account) has NOT been run yet.
   First real run: check `_snapshot()` field mapping (zone labels, temps in tenths of F converted to C).
-- Deployed 9 Dec 2026 on demo data: https://heating-app-hazel.vercel.app (Vercel project `heating-app`,
+- Deployed 9 Dec 2026 on demo data: https://elementappen.vercel.app (Vercel project `elementappen`,
   connected to the GitHub repo: a push to `main` deploys to production).
-  Repo: github.com/Pochtli137/heating-app (public). Commits use the GitHub noreply address.
+  Repo: github.com/Pochtli137/elementappen (public; the local folder is still `heating-app`). Commits use the GitHub noreply address.
 - Next: add CT_EMAIL, CT_PASSWORD, APP_PIN with `vercel env add <NAME> production`, then deploy again.
 - The pin has no rate limit and the source is public: use a long code, not four digits.
 - Missing: editing the weekly program (the library has no call for it). The schedule lives in the

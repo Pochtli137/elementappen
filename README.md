@@ -1,4 +1,4 @@
-# Heating: a simple app for your LVI/Purmo radiators (Touch E3)
+# Elementappen: a simple app for your LVI/Purmo radiators (Touch E3)
 
 A small web app you can add to your phone's home screen. It talks to the same
 CleverTouch cloud as the official app, through the open-source `clevertouch`
